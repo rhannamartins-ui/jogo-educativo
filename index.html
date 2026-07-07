@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jornada pela História do Brasil</title>
+    <style>
+        :root {
+            --verde-brasil: #228B22;
+            --amarelo-brasil: #FFD700;
+            --azul-brasil: #000080;
+            --branco: #FFFFFF;
+            --cinza-claro: #F4F4F9;
+            --cor-erro: #D9534F;
+            --cor-sucesso: #5CB85C;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--verde-brasil), #124d12);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background-color: var(--branco);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            text-align: center;
+            border-top: 8px solid var(--amarelo-brasil);
+        }
+
+        /* Telas */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tipografia e Botões */
+        h1 {
+            color: var(--azul-brasil);
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        .btn {
+            background-color: var(--azul-brasil);
+            color: var(--branco);
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            background-color: #0000cd;
+            transform: translateY(-2px);
+        }
+
+        /* Gameplay */
+        .progress-bar {
+            width: 100%;
+            background-color: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--verde-brasil);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 25px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background-color: var(--cinza-claro);
+            color: #333;
+            border: 2px solid #ddd;
+            padding: 14px;
+            text-align: left;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background-color: #e9e9f0;
+            border-color: var(--azul-brasil);
+        }
+
+        /* Feedback de Aprendizado */
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: left;
+        }
+
+        .feedback-box.error {
+            display: block;
+            background-color: #fde8e8;
+            border-left: 6px solid var(--cor-erro);
+            color: #5a1a1a;
+        }
+
+        .feedback-box h4 {
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        /* Placar e Fim */
+        .score-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="start-screen" class="screen active">
+            <h1>Jornada pela História do Brasil</h1>
+            <p>Bem-vindo ao desafio definitivo sobre a história do nosso país! Teste seus conhecimentos desde o período colonial até a República.</p>
+            <div style="background: var(--cinza-claro); padding: 15px; border-radius: 8px; margin-bottom: 25px; text-align: left;">
+                <strong>Instruções:</strong>
+                <ul style="margin-left: 20px; margin-top: 8px;">
+                    <li>Responda às questões de múltipla escolha.</li>
+                    <li>Se errar, não se preocupe! O jogo revelará uma explicação histórica para você aprender e tentar de novo.</li>
+                    <li>O objetivo é concluir a jornada com o menor número de erros possível.</li>
+                </ul>
+            </div>
+            <button class="btn" onclick="startGame()">Iniciar Jogo</button>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <div class="progress-bar">
+                <div id="progress" class="progress"></div>
+            </div>
+            <div id="score-display" style="text-align: right; font-size: 0.9rem; color: #666; margin-bottom: 10px;">Erros: 0</div>
+            
+            <div id="question" class="question-text">Pergunta aqui?</div>
+            
+            <div id="options" class="options-container">
+                </div>
+
+            <div id="feedback" class="feedback-box error">
+                <h4>💡 Opa, resposta incorreta! Vamos aprender:</h4>
+                <p id="feedback-text">Explicação histórica aqui...</p>
+                <div style="text-align: right;">
+                    <button class="btn" style="padding: 8px 18px; font-size: 0.9rem;" onclick="closeFeedback()">Tentar Novamente</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <h1>Jornada Concluída!</h1>
+            <p>Você percorreu os caminhos da nossa história e completou o desafio.</p>
+            <div class="score-text" id="final-score"></div>
+            <p id="performance-message"></p>
+            <button class="btn" onclick="restartGame()">Jogar Novamente</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Banco de dados das perguntas com explicações pedagógicas integradas
+        const questions = [
+            {
+                question: "Qual foi o primeiro presidente do Brasil?",
+                options: [
+                    "Dom Pedro II",
+                    "Deodoro da Fonseca",
+                    "Floriano Peixoto",
+                    "Getúlio Vargas"
+                ],
+                answer: 1, // Índice da resposta correta (Deodoro da Fonseca)
+                explanation: "O Brasil tornou-se uma República em 15 de novembro de 1889 através de um golpe militar liderado pelo Marechal Deodoro da Fonseca, que assumiu o cargo como o primeiro presidente do país."
+            },
+            {
+                question: "Em que ano foi assinada a Lei Áurea, que extinguiu oficialmente a escravidão no Brasil?",
+                options: [
+                    "1822",
+                    "1889",
+                    "1888",
+                    "1500"
+                ],
+                answer: 2,
+                explanation: "A Lei Áurea foi assinada no dia 13 de maio de 1888 pela Princesa Isabel, extinguindo legalmente a escravidão no Brasil após décadas de pressões do movimento abolicionista."
+            },
+            {
+                question: "Quem foi o principal líder do Quilombo dos Palmares, símbolo da resistência negra no Brasil Colonial?",
+                options: [
+                    "Zumbi dos Palmares",
+                    "Chico Rei",
+                    "Aleijadinho",
+                    "Machado de Assis"
+                ],
+                answer: 0,
+                explanation: "Zumbi foi o último líder do Quilombo dos Palmares, uma comunidade de escravizados fugidos em Alagoas. Ele defendeu o quilombo contra ataques portugueses até sua morte em 20 de novembro de 1695."
+            },
+            {
+                question: "O que foi a chamada 'Política do Café com Leite' na República Velha?",
+                options: [
+                    "Um acordo comercial de exportação de alimentos.",
+                    "A alternância de poder na presidência entre as oligarquias de São Paulo e Minas Gerais.",
+                    "Uma revolta popular motivada pelo preço da cesta básica.",
+                    "Um programa de incentivo à agricultura familiar."
+                ],
+                answer: 1,
+                explanation: "A Política do Café com Leite era o revezamento político entre políticos de São Paulo (maior produtor de café) e Minas Gerais (maior produtor de leite/polo eleitoral) na presidência da República no início do século XX."
+            },
+            {
+                question: "Qual evento marcou o fim do período colonial e o início do Brasil Império?",
+                options: [
+                    "A Proclamação da República",
+                    "A Chegada da Família Real em 1808",
+                    "A Independência do Brasil em 1822",
+                    "A assinatura da primeira Constituição"
+                ],
+                answer: 2,
+                explanation: "A Independência do Brasil, proclamada por Dom Pedro I em 7 de setembro de 1822, rompeu os laços coloniais com Portugal e transformou o país em um Império soberano."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let totalErrors = 0;
+
+        // Elementos do DOM
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionElement = document.getElementById('question');
+        const optionsContainer = document.getElementById('options');
+        const feedbackBox = document.getElementById('feedback');
+        const feedbackText = document.getElementById('feedback-text');
+        const progressBar = document.getElementById('progress');
+        const scoreDisplay = document.getElementById('score-display');
+        const finalScoreElement = document.getElementById('final-score');
+        const performanceMessage = document.getElementById('performance-message');
+
+        function showScreen(screen) {
+            startScreen.classList.remove('active');
+            gameScreen.classList.remove('active');
+            resultScreen.classList.remove('active');
+            screen.classList.add('active');
+        }
+
+        function startGame() {
+            currentQuestionIndex = 0;
+            totalErrors = 0;
+            updateScoreDisplay();
+            showScreen(gameScreen);
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            feedbackBox.classList.remove('error'); // Esconde feedback anterior
+            
+            // Atualiza barra de progresso
+            const progressPercentage = (currentQuestionIndex / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            const currentQuestion = questions[currentQuestionIndex];
+            questionElement.textContent = currentQuestion.question;
+            
+            optionsContainer.innerHTML = ''; // Limpa botões antigos
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn');
+                button.onclick = () => checkAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            const currentQuestion = questions[currentQuestionIndex];
+
+            // Desabilita botões temporariamente para evitar cliques duplos
+            const buttons = optionsContainer.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === currentQuestion.answer) {
+                // Acertou! Avança no jogo
+                currentQuestionIndex++;
+                
+                if (currentQuestionIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    endGame();
+                }
+            } else {
+                // Errou! Ativa a mecânica de aprendizado
+                totalErrors++;
+                updateScoreDisplay();
+                
+                // Destaca visualmente o erro na opção clicada
+                buttons[selectedIndex].style.backgroundColor = 'var(--cor-erro)';
+                buttons[selectedIndex].style.color = 'white';
+                buttons[selectedIndex].style.borderColor = 'var(--cor-erro)';
+
+                // Exibe a caixinha explicativa
+                feedbackText.textContent = currentQuestion.explanation;
+                feedbackBox.classList.add('error');
+            }
+        }
+
+        function closeFeedback() {
+            // Permite o jogador tentar novamente reativando os botões sem mudar de pergunta
+            feedbackBox.classList.remove('error');
+            const buttons = optionsContainer.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                btn.disabled = false;
+                // Reseta a cor apenas dos botões que não foram clicados errados, se quiser manter o histórico visual
+            });
+        }
+
+        function updateScoreDisplay() {
+            scoreDisplay.textContent = `Erros: ${totalErrors}`;
+        }
+
+        function endGame() {
+            progressBar.style.width = '100%';
+            showScreen(resultScreen);
+            
+            finalScoreElement.textContent = `Total de erros cometidos: ${totalErrors}`;
+            
+            // Mensagem personalizada baseada no desempenho de aprendizado
+            if (totalErrors === 0) {
+                performanceMessage.textContent = "Excelente! Você demonstrou ser um verdadeiro historiador do Brasil. Conhecimento impecável!";
+            } else if (totalErrors <= 3) {
+                performanceMessage.textContent = "Bom trabalho! Você teve alguns deslizes, mas utilizou as explicações para aprender e concluir o desafio.";
+            } else {
+                performanceMessage.textContent = "A jornada foi desafiadora, mas o importante é o conhecimento adquirido! Que tal jogar novamente para tentar zerar os erros?";
+            }
+        }
+
+        function restartGame() {
+            startGame();
+        }
+    </script>
+</body>
+</html>
